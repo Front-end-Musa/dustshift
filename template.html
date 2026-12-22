@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e18">
+<meta name="description" content="A solo arcade racer across three worlds. Steer, boost, rewind and chase your best time. Runs entirely offline.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Dustshift — /*#TITLE#*/</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%2308111e'/%3E%3Cpath d='M11 9H32L29 16H16L15 18H28L24 31H4L7 24H20L21 22H7Z' fill='%23ff682d'/%3E%3C/svg%3E">
+<style>/*#CSS#*/</style>
+</head>
+<body>
+<main id="game" data-mode="boot">
+<canvas id="world" aria-label="Astra 07 on an orbital time trial course"></canvas>
+<div id="boot" class="layer">
+ <div id="bootLogo">/*#LOGO#*/</div>
+ <div class="load"><span id="loaded"></span></div>
+ <p id="bootMsg" class="small" role="status">Preparing the grid</p>
+</div>
+<section id="home" class="layer" hidden aria-label="Main menu">
+ <div class="heading">
+  <h1>/*#LOGO#*/</h1>
+  <div class="subtitle">/*#SUBTITLE#*/</div>
+ </div>
+ <div class="menu">
+  <button id="start" class="action mainAction"><span data-ic="flag"></span><span>Start trial</span><kbd>Enter</kbd></button>
+  <button id="garageOpen" class="action lightAction"><span data-ic="car"></span><span>Garage</span><kbd>G</kbd></button>
+ </div>
+ <nav id="courses" aria-label="Choose course"></nav>
+</section>
+<div class="utility" id="util" hidden>
+  <button id="controlsOpen" class="tool" aria-label="Controls and settings" title="Controls and settings"><span data-ic="keyboard"></span><span>Controls</span></button>
+  <button id="fullscreen" class="tool iconOnly" title="Fullscreen (F)" aria-label="Fullscreen"><span data-ic="full"></span></button>
+</div>
+<section id="garage" class="layer" hidden aria-label="Garage">
+ <div id="turntable" role="slider" tabindex="0" aria-label="Rotate car" aria-valuemin="0" aria-valuemax="352.5" aria-valuenow="45"></div>
+ <button class="tool back" id="garageBack"><span data-ic="close"></span> Back</button>
+ <div class="garageTitle"><h2>Astra 07</h2><p class="small">Endurance prototype</p></div>
+ <div class="rotateHint"><span data-ic="orbit"></span> Drag to rotate</div>
+ <div class="garageDock">
+  <div class="paints" role="group" aria-label="Choose paint">
+   <div class="swatches" id="swatches"></div><div id="paintname"></div>
+  </div>
+  <div class="cameraControls">
+   <button class="tool iconOnly" id="zoomOut" title="Zoom out" aria-label="Zoom out" data-ic="minus"></button>
+   <button class="tool iconOnly" id="zoomIn" title="Zoom in" aria-label="Zoom in" data-ic="plus"></button>
+   <button class="tool" id="spin" aria-label="Auto spin" title="Auto spin"><span data-ic="spin"></span><span>Auto spin</span></button>
+   <button class="tool" id="explode" title="Inspect the 3D model (X)"><span data-ic="box"></span><span>Explode</span></button>
+   <button class="tool" id="photo" aria-label="Save photo" title="Save photo"><span data-ic="camera"></span><span>Save photo</span></button>
+  </div>
+ </div>
+</section>
+/*#VIEW#*/
+<section id="drive" class="layer" hidden aria-label="Time trial">
+ <div class="clock">
+    <div id="clock" class="digits">00:00.000</div>
+    <div class="small bestLine"><span id="bestName">Gold</span> <b id="bestTime"></b></div>
+ </div>
+ <div class="raceProgress">
+  <div><span id="routeName" class="small"></span><span id="distance" class="small"></span></div>
+  <div class="trackLine"><i id="progress"></i><em></em><em></em></div>
+ </div>
+ <button id="pause" class="tool iconOnly" aria-label="Pause" title="Pause (Esc)" data-ic="pause"></button>
+ <div class="pace">
+   <div class="digits paceDigits"><span id="speed">0</span> <small>km/h</small></div>
+   <div class="gauge"><div id="charge"></div></div>
+   <div class="meterLabel"><span class="small"><kbd>Space</kbd> Boost</span><b id="percent">48%</b></div>
+ </div>
+ <div class="reserve">
+   <div class="meterLabel"><span class="small"><kbd>R</kbd> Rewind</span><b id="rewindTime">5.0 s</b></div>
+   <div class="gauge"><div id="reserve"></div></div>
+ </div>
+ <div class="tip" id="launchTip"></div>
+ <div class="call" id="call"></div>
+ <div class="split" id="split"></div>
+ <div id="touch" hidden>
+  <div><button data-key="ArrowLeft" data-ic="left" aria-label="Steer left"></button><button data-key="ArrowRight" data-ic="right" aria-label="Steer right"></button></div>
+  <div><button data-key="KeyR" aria-label="Rewind" data-ic="rewind"></button><button data-key="ArrowDown" aria-label="Brake" data-ic="brake"></button><button data-key="Space" aria-label="Boost" data-ic="bolt"></button></div>
+ </div>
+</section>
+<section id="theater" class="layer" hidden aria-label="Replay">
+ <button id="replayBack" class="tool back"><span data-ic="close"></span><span>Back</span></button>
+ <div class="replayTitle small" id="replayTitle">Replay</div>
+ <div class="filmControls">
+   <button id="playPause" data-ic="pause" class="tool iconOnly" aria-label="Play or pause"></button>
+   <span class="duration" id="replayTime"></span>
+   <input type="range" id="scrub" value="0" min="0" step="0.01" aria-label="Replay position">
+   <button id="angles" class="tool" title="Switch camera"><span data-ic="camera"></span><span id="cameraLabel">Chase</span></button>
+   <button id="rate" class="tool" title="Change speed">1×</button>
+ </div>
+</section>
+<div id="veil" class="layer" hidden>
+ <section id="guide" class="popup" role="dialog" aria-modal="true" aria-labelledby="how" hidden>
+  <button class="tool iconOnly close" aria-label="Close controls" id="controlsClose" data-ic="close"></button>
+  <h2 id="how">Controls</h2>
+  <p class="intro">Acceleration is automatic. Stay inside the white lines and cross the cyan pads to refill your boost.</p>
+  <div class="bindings">
+   <div><span>Steer</span><span><kbd>A</kbd><kbd>D</kbd> or <kbd data-ic="left"></kbd><kbd data-ic="right"></kbd></span></div>
+   <div><span>Brake</span><span><kbd>S</kbd> or <kbd data-ic="down"></kbd></span></div>
+   <div><span>Hold to boost</span><kbd>Space</kbd></div>
+   <div><span>Rewind up to 5 seconds</span><kbd>R</kbd></div>
+   <div><span>Pause</span><kbd>Esc</kbd></div>
+  </div>
+  <p class="touchText">Use the on-screen controls to steer, brake, boost or rewind up to five seconds.</p>
+  <div class="toggles">
+   <label>/*#GHOST#*/<input type="checkbox" id="ghostSetting"></label>
+   <label>Reduce camera motion<input type="checkbox" id="motionSetting"></label>
+   <label>Show touch controls<input type="checkbox" id="touchSetting"></label>
+  </div>
+  <p class="saveInfo" id="saveInfo"></p>
+  <button class="action mainAction watch" id="demo"><span data-ic="play"></span>/*#DEMO#*/</button>
+ </section>
+ <section id="pauseMenu" class="popup tight" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+  <h2 id="pauseTitle">Paused</h2>
+  <p class="small" id="pauseTrack"></p>
+  <div class="stack">
+   <button class="action mainAction" id="continue"><span data-ic="play"></span>Resume<kbd>Esc</kbd></button>
+   <button class="action lightAction" id="retry"><span data-ic="restart"></span>Restart</button>
+   <button class="action lightAction" id="guidePaused"><span data-ic="keyboard"></span>Controls</button>
+   <button class="action lightAction" id="leave"><span data-ic="home"></span>Main menu</button>
+  </div>
+ </section>
+ <section id="finish" class="popup" role="dialog" aria-modal="true" aria-labelledby="finTitle" hidden>
+   <h2 id="finTitle">Finish</h2>
+   <div class="finishTime"><span id="official" class="digits"></span><div id="rank"></div></div>
+   <p id="summary"></p>
+   <div class="resultGrid">
+    <div><b id="maxSpeed"></b><span>Top speed</span></div>
+    <div><b id="catches"></b><span>Boost pads</span></div>
+    <div><b id="prevBest"></b><span>Previous best</span></div>
+   </div>
+   <div class="stack">
+    <button id="again" class="action mainAction"><span data-ic="restart"></span>Race again<kbd>Enter</kbd></button>
+    <button id="watch" class="action lightAction"><span data-ic="play"></span>Watch replay</button>
+    <button id="next" class="action lightAction"><span data-ic="flag"></span><span id="nextLabel">Next course</span></button>
+    <button id="exit" class="action lightAction"><span data-ic="home"></span>Main menu</button>
+   </div>
+ </section>
+</div>
+<div id="notices" role="status" aria-live="polite"></div>
+<div id="wipe"></div>
+</main>
+<script>
+'use strict';
+/*#JS#*/
+</script>
+<!--
+/*#OFL#*/
+-->
+</body>
+</html>

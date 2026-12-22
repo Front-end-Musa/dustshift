@@ -1,0 +1,24 @@
+<section id="inspection" class="layer" hidden aria-label="Astra 07 exploded view">
+ <div class="modelCanvas"><canvas id="assembly" tabindex="0" aria-label="Rotating assembly. Use the arrow keys to turn it, or click a part to highlight it."></canvas></div>
+ <div class="modelHead">
+   <button class="tool" id="toGarage"><span data-ic="close"></span>Garage</button>
+   <div class="modelMark">Astra 07 <span> / </span> Assembly</div>
+   <button id="modelSpin" class="tool" aria-label="Auto spin"><span data-ic="spin"></span><span>Auto spin</span></button>
+ </div>
+ <div class="focusBlock">
+   <div class="small" id="countFaces">Model</div>
+   <span id="modelHelp">Drag to orbit · Select a part</span>
+ </div>
+ <div class="modelDock">
+  <div class="rangeRow"><button id="animateParts" class="tool" data-ic="box" aria-label="Assemble or separate parts"></button>
+   <label><span class="rangeLabel">Separation <b id="amountText">100%</b></span>
+    <input id="amount" type="range" min="0" max="100" step="1" value="100"></label>
+  </div>
+  <div class="modelSelect"><select id="parts" aria-label="Select assembly"></select><button class="tool" id="solo" aria-pressed="false">Isolate</button></div>
+  <div class="modelExtras">
+   <button class="tool iconOnly" id="modelMinus" aria-label="Zoom out" data-ic="minus"></button>
+   <button class="tool iconOnly" id="modelPlus" aria-label="Zoom in" data-ic="plus"></button>
+   <button class="tool iconOnly" id="modelReset" aria-label="Reset view" title="Reset view" data-ic="restart"></button>
+  </div>
+ </div>
+</section>
